@@ -175,7 +175,7 @@ code{background:#0b0e13;border:1px solid var(--line);padding:1px 6px;border-radi
     </div>
     <p class="fine" style="margin-top:16px">
       下载后建议核对 SHA256：<code id="sha-text">（发布时填入）</code><br>
-      未签名的版本首次运行会被 Windows 提示"未知发布者"，点「更多信息 → 仍要运行」即可；签名版本不会有这个提示。
+      包里有 <code>首次运行说明.txt</code>。推荐双击 <code>安装.bat</code>：安装过程会校验文件哈希并去掉"下载标记"，之后从快捷方式启动不会再弹 SmartScreen。直接双击 <code>PCClean.exe</code> 的绿色用法可能弹一次「未知发布者」，点「更多信息 → 仍要运行」即可。
     </p>
   </div>
 </section>
@@ -216,7 +216,7 @@ code{background:#0b0e13;border:1px solid var(--line);padding:1px 6px;border-radi
 document.getElementById('year').textContent = new Date().getFullYear();
 // 发布时把下面两个变量改成真实地址与哈希；留空则按钮不跳转，避免误点。
 const DOWNLOAD_URL = "PCClean-1.1.0-win64.zip";
-const SHA256 = "A4EE53508E61CD4AA0DE756ADAE56A044BB9A3C3665C02EE0E42F537DF70CB1A";
+const SHA256 = "B15290C026C84C16B923CA0D00140AF481DE858524C6E769CAE73CC5F14D97A8";
 const dl = document.getElementById('dl');
 if (DOWNLOAD_URL) { dl.href = DOWNLOAD_URL; } else { dl.addEventListener('click', e => { e.preventDefault(); alert('下载地址还没填：把 site/index.html 里的 DOWNLOAD_URL 改成真实地址。'); }); }
 if (SHA256) { document.getElementById('sha-text').textContent = SHA256; document.getElementById('sha').addEventListener('click', e => { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(SHA256); }); }

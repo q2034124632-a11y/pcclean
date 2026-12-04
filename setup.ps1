@@ -27,6 +27,14 @@ $exe = 'PCClean.exe'
 
 function Say($text) { Write-Host $text }
 
+# 在源码目录里调试时，程序在 dist\ 下：自动切过去，免得报"安装包不完整"。
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'PCClean\PCClean.exe'))) {
+    $distCandidate = Join-Path $Source 'dist'
+    if (Test-Path -LiteralPath (Join-Path $distCandidate 'PCClean\PCClean.exe')) {
+        $Source = $distCandidate
+    }
+}
+
 Say "PCClean $version 安装程序"
 Say "安装包目录：$Source"
 Say "安装到：$Target"
@@ -112,6 +120,25 @@ Set-ItemProperty -Path $key -Name 'QuietUninstallString' -Value ('powershell -No
 $size = [int]((Get-ChildItem -LiteralPath $Target -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1KB)
 Set-ItemProperty -Path $key -Name 'EstimatedSize' -Value $size -Type DWord
 Say "已登记到「应用和功能」（$size KB）"
+
+# 5.5 去掉下载标记（Zone.Identifier）
+# 从网上下载的 exe 带着"来自 Internet"的标记，双击时 Windows 会弹 SmartScreen 拦一次。
+# 安装是我们自己发起的：复制完把这些标记去掉，之后从快捷方式启动就不会再弹。
+# 不影响安全：文件刚复制进来、且安装前已按 MANIFEST.sha256 校验过哈希。
+$unblocked = 0
+Get-ChildItem -LiteralPath $Target -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { @(".exe", ".dll", ".ps1", ".bat") -contains $_.Extension } |
+    ForEach-Object {
+        try {
+            if (Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
+                Unblock-File -LiteralPath $_.FullName -ErrorAction Stop
+                $script:unblocked++
+            }
+        } catch { }
+    }
+if ($unblocked -gt 0) {
+    Say "已去掉下载标记：$unblocked 个文件（以后从快捷方式启动不会再被 SmartScreen 拦）"
+}
 
 # 6. 快捷方式
 if (-not $NoShortcut) {

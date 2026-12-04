@@ -377,15 +377,23 @@ powershell -ExecutionPolicy Bypass -File setup.ps1
 powershell -ExecutionPolicy Bypass -File setup.ps1 -Target "D:\PCClean"   # 装到固定目录
 ```
 
-`安装.bat` 做的事和 `setup.ps1` 完全一样，`setup.ps1` 做五件事：核对 `MANIFEST.sha256`（缺文件/被改坏直接拦住）、关掉正在运行的旧版本、
-把程序复制到 `%LOCALAPPDATA%\PCClean`、在「应用和功能」里登记（带图标和版本号）、
+`安装.bat` 做的事和 `setup.ps1` 完全一样，`setup.ps1` 做六件事：核对 `MANIFEST.sha256`（缺文件/被改坏直接拦住）、关掉正在运行的旧版本、
+把程序复制到 `%LOCALAPPDATA%\PCClean`、**去掉文件上的"下载标记"**、在「应用和功能」里登记（带图标和版本号）、
 建开始菜单和桌面快捷方式。选项：`-Target` 指定目录、`-NoShortcut` 不建快捷方式、`-SkipHash` 跳过校验。
+
+去掉下载标记这一条是专门为"没买代码签名证书"准备的：从网上下载的 exe 带着 `Zone.Identifier` 流，
+双击时 Windows 会弹「Windows 已保护你的电脑」。安装程序复制完文件就把这个流清掉，
+**之后从快捷方式启动不会再弹**。绿色版（直接双击解压目录里的 `PCClean.exe`）仍会弹一次，这是唯一残留。
 
 卸载：双击安装目录里的「卸载.bat」，或走「设置 → 应用 → PCClean → 卸载」：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File uninstall.ps1 -KeepData    # 保留隔离区里的待还原文件
 ```
+
+`卸载.bat` 只认**安装目录**（先读「应用和功能」登记的 `InstallLocation`，没有才退回 `%LOCALAPPDATA%\PCClean`）。
+如果从解压出来的安装包目录里双击它，脚本会拒绝执行并提示正确做法——不会像以前那样把那个目录整个删掉
+（这个坑真踩过：`uninstall.ps1` 原来用 `$PSScriptRoot`，在源码目录里跑一次把 `README.md` 和 `docs/` 一起删了）。
 
 `-KeepData` 会保留 `数据目录`（隔离区、授权、启动项备份），方便以后重装继续还原；
 不加就按 EULA 里写的"卸载即删除本地数据"处理。

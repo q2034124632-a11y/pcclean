@@ -502,7 +502,7 @@ build.bat
 | `dist\PCClean-cli\PCClean-cli.exe` | 目录版命令行，客服排查/自动化用 |
 | `dist\PCClean-onefile.exe` | 单文件版图形，方便发单个文件；解压到"启动时所在目录"，请放桌面/文档/D 盘 |
 | `dist\PCClean-cli-onefile.exe` | 单文件版命令行 |
-| `dist\PCClean-1.1.0-win64.zip` | 目录版压缩包，**直接发给客户**：解压后先跑 `setup.ps1`（或进 `PCClean` 文件夹双击 `PCClean.exe`） |
+| `dist\PCClean-1.1.0-win64.zip` | 目录版压缩包，**直接发给客户**：解压出 `PCClean-1.1.0\` 文件夹，进去双击 `安装.bat`（要免安装就直接进 `PCClean\` 双击 `PCClean.exe`） |
 
 为什么有目录版：单文件 exe 必须先把自己解压到临时目录，一旦 `%TEMP%` 不可写
 （安全软件锁目录、受限账号、从 U 盘运行）就直接起不来，连错误界面都出不来。

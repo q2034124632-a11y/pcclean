@@ -57,7 +57,7 @@ if errorlevel 1 echo [警告] 压缩失败，手动压缩 dist\PCClean 目录即可。
 
 echo [8/8] 完成
 echo.
-echo 推荐分发：dist\PCClean-1.1.0-win64.zip（解压后双击 setup.ps1 安装，或直接双击 PCClean.exe）
+echo 推荐分发：dist\PCClean-1.1.0-win64.zip（解压出 PCClean-1.1.0 文件夹，进去双击 安装.bat）
 for %%F in ("dist\PCClean\PCClean.exe") do echo   目录版图形：%%~fF
 for %%F in ("dist\PCClean-cli\PCClean-cli.exe") do echo   目录版命令行：%%~fF
 for %%F in ("dist\PCClean-onefile.exe") do echo   单文件图形：%%~fF  (%%~zF 字节)

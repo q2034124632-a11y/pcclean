@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """推 GitHub 之前的安全检查：确认没有把私钥、证书、备份、运行数据提交上去。
 
@@ -25,6 +25,11 @@ SECRET_FILES = {
     "trial.json": "试用状态文件",
     "settings.json": "本机设置（可能含路径）",
 }
+# 买家账本：含个人信息，别提交（已在 .gitignore 里，这里再兜一层）
+PRIVACY_FILES = {
+    "orders.csv": "发码账本，含买家昵称/订单号，属于个人信息",
+}
+
 SECRET_SUFFIXES = (".pfx", ".p12", ".key", ".pem", ".cer", ".crt")
 SECRET_NAME_PARTS = (".enc.json",)
 TEXT_SUFFIXES = (".py", ".ps1", ".bat", ".md", ".txt", ".json", ".yml", ".yaml", ".spec")
@@ -141,3 +146,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

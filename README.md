@@ -1,4 +1,4 @@
-﻿# PCClean —— C 盘清理（隔离区可还原 · 离线激活）
+# PCClean —— C 盘清理（隔离区可还原 · 离线激活）
 
 一个面向 Windows 的本地清理工具。和市面上"一键清理、删完不认账"的工具相比，
 它只做一件事的不同：**所有清理先进隔离区，7 天内可一键还原。**
@@ -554,10 +554,34 @@ powershell -ExecutionPolicy Bypass -File tools\backup_license_key.ps1 -Restore .
 备份用 PBKDF2(20 万次)+AES-256 加密，生成后当场解密回读校验；脚本同时打印私钥 SHA256 指纹和客户端公钥，
 恢复后核对指纹一致。**备份文件和密码要分开存放**，至少两个介质。
 
+## 商用准备（要开始收钱之前）
+
+完整的清单在 `docs\商用手册.md`（硬门槛、时间表、风险与边界），定价与发码在 `docs\定价与发码.md`，
+下载页在 `site\index.html`（部署步骤见 `docs\下载页部署.md`）。这里只列三条命令：
+
+```powershell
+:: 1. 证书到手 → 导入并拿到指纹
+powershell -ExecutionPolicy Bypass -File tools\import_cert.ps1 -Pfx D:\证书\pcclean.pfx -Password "密码"
+
+:: 2. 一键发布：测试 → 打包 → 签名 → 重算清单 → 压 zip → 打印 SHA256
+powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Thumbprint <上一步打印的指纹>
+::    还没买证书时：-NoSign（包未签名，流程照样能走通）
+
+:: 3. 收款后发码（自动记账到 tools\orders.csv，且当场用客户端公钥验一遍）
+py tools\issue_key.py --machine 321539597ED5 --buyer 张三 --order 20261204-001
+py tools\issue_key.py --ledger            :: 查已发出的码
+```
+
+- `tools\orders.csv` 含买家信息，已进 `.gitignore`，别提交；
+- 同一台机器同版本重复发码会被拦，真要重发加 `--force`；
+- 发码脚本打印的"交付话术"可以直接粘给客户（含三步操作和两种常见报错的解释）。
+
+**只有主体方才能办的**：营业执照、代码签名证书、收款与开票、真机/虚拟机验收、定价拍板。
+
 ## 测试
 
 ```bat
-py -m unittest discover -s tests -q   :: 全部 354 个用例
+py -m unittest discover -s tests -q   :: 全部 364 个用例
 py tests\test_safety.py               :: 16 个：护栏、隔离区往返、清空隔离区、还原后占用归零、扫描
 py tests\test_license.py              :: 21 个：激活码格式/防篡改、机器绑定、到期、试用期锚点、时钟回拨、Ed25519 强码
 py tests\test_adware.py               :: 18 个：证据判定、快捷方式误报、hosts 解析、任务 XML、修复往返
@@ -571,7 +595,7 @@ py tests\test_largefiles.py           :: 8 个：阈值过滤与排序、跳过 
 py tests\test_drives.py               :: 9 个：盘符解析、只列固定盘、系统盘走用户目录、其他盘走根目录
 py tests\test_diskusage.py            :: 7 个：按体积排序、占比、跳过回收站、取消、目录不存在不崩
 py tests\test_space.py                :: 8 个：系统文件标注、盘根目录说明、四节齐全、盘符归一化
-py tests\test_icons.py                :: 9 个：PNG 编码、BGRA 转换、图标来源优先级、缓存复用、商店应用跳过
+py tests\test_icons.py                :: 11 个：PNG 编码、BGRA 转换、图标来源优先级、缓存复用、商店应用跳过
 py tests\test_crossdrive.py           :: 3 个：跨盘空间不足时拒搬并说明、够用则正常搬、同盘不检查
 py tests\test_quarantine_location.py  :: 8 个：设置往返、手动优先、PCCLEAN_HOME 可预测、自动挑最空的盘、写不进去时回退
 py tests\test_sidebar.py             :: 4 个：四步用法在、16 个按钮都有说明、说明够短、有安全底线
@@ -581,6 +605,7 @@ py tests\test_filedesc.py             :: 30 个：扩展名分类、文件头嗅
 py tests\test_reinstall.py            :: 27 个：固件/安全启动/TPM/BitLocker 解析、Win10/Win11 标签、资料备份与自保、驱动与清单导出、引导文案
 py tests\test_startup.py              :: 29 个：任务触发器解析、文件夹/注册表关闭与恢复、失败如实报错、自动服务过滤、深层启动点只读
 py tests\test_popup.py                :: 32 个：进程名解析、启动项/任务匹配、为什么关不了（主程序/服务/浏览器/管理员）、去哪儿关、能否打开主程序、抓到自己、网页通知（toast）识别
+py tests\test_issue_key.py         :: 10 个：机器码归一、记账、重复发码拦截、签出的码能被客户端公钥验过
 py tests\test_notify.py               :: 14 个：Preferences 解析（允许/阻止、坏 JSON、域名提取、时间换算）、只删选中项并留备份、浏览器运行时的拒绝、打开浏览器/系统设置页
 py tools\smoke_gui.py                 :: 广告窗口 + 其他盘垃圾窗口/「所有数据盘」范围 + 软件管理窗口 + 大文件/重复文件窗口 + 重装向导窗口 + 空态/说明窗口/失败清单/诊断导出 + 排序/整类勾选/缩放 + 主界面按钮冒烟
 py .e2e\run_e2e.py                    :: 真实系统对象端到端实验（真文件/真注册表/真快捷方式/真 exe）

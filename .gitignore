@@ -13,3 +13,6 @@ tools/license_private.key
 .run/
 .e2e/
 license_key_backup-*.enc.json
+
+# 发码账本（含买家信息，别提交）
+tools/orders.csv

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCClean 电脑清理 — 清得明白，删得回来</title>
+<meta name="description" content="Windows 电脑清理工具：系统垃圾、C 盘与其他盘大文件、广告弹窗排查、启动项管理、软件卸载残留。删错能还原。">
+<style>
+:root{
+  --bg:#0f1115; --panel:#161a21; --line:#232a35; --text:#e8eaee; --muted:#9aa4b2;
+  --brand:#2f7cf6; --brand-2:#1e5fd0; --ok:#36c98f; --warn:#f0b429; --danger:#f05a5a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:700;font-size:20px;letter-spacing:.3px}
+.logo span{color:var(--brand)}
+nav a{margin-left:18px;color:var(--muted);font-size:14px}
+nav a:hover{color:var(--text)}
+.hero{padding:72px 0 56px;text-align:center}
+.hero h1{font-size:40px;line-height:1.25;margin:0 0 14px}
+.hero p{color:var(--muted);font-size:18px;margin:0 auto 28px;max-width:620px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:600;border:1px solid var(--line)}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-2)}
+.btn-ghost{color:var(--text)}
+.btn-ghost:hover{border-color:var(--muted)}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-bottom:10px;background:#1d2635;color:#8fb4ff}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px}
+.step:before{counter-increment:s;content:counter(s);display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:var(--brand);color:#fff;font-size:14px;font-weight:700;margin-bottom:10px}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.price{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;position:relative}
+.price.hot{border-color:var(--brand)}
+.badge{position:absolute;top:-11px;left:20px;background:var(--brand);color:#fff;font-size:12px;padding:2px 10px;border-radius:999px}
+.price .amount{font-size:34px;font-weight:700;margin:6px 0 2px}
+.price .amount small{font-size:14px;color:var(--muted);font-weight:400}
+.price ul{list-style:none;padding:0;margin:16px 0 20px;color:var(--muted);font-size:14px}
+.price li{margin:6px 0}
+.price li:before{content:"✓";color:var(--ok);margin-right:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0;font-size:14px}
+.fine{color:var(--muted);font-size:13px;line-height:1.8}
+footer{padding:34px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+footer a{color:var(--muted)}
+code{background:#0b0e13;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13px}
+@media(max-width:640px){.hero h1{font-size:30px}nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-in">
+    <div class="logo">PC<span>Clean</span></div>
+    <nav>
+      <a href="#features">能做什么</a>
+      <a href="#how">怎么用</a>
+      <a href="#price">价格</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <h1>清得明白，删得回来</h1>
+  <p>Windows 电脑清理：系统垃圾、C 盘与其它盘的大文件、广告弹窗、启动项、软件卸载残留。<br>每一条都告诉你<b>它是什么、删了会怎样</b>，删错能从隔离区还原。</p>
+  <div class="btns">
+    <a class="btn btn-primary" href="#download">下载（约 26 MB）</a>
+    <a class="btn btn-ghost" href="#price">看价格</a>
+  </div>
+  <div class="note">支持 Windows 10 / 11（64 位）· 绿色免安装、也可装到「应用和功能」· 不捆绑、不弹广告</div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>能做什么</h2>
+    <p class="lead">不是为了"一键清出 50 GB"吹牛，而是每一块空间去哪儿了，都说得清。</p>
+    <div class="grid">
+      <div class="card"><span class="tag">安全</span><h3>系统垃圾清理</h3><p>临时文件、更新缓存、浏览器缓存、缩略图、日志……先搬进隔离区，确认没问题再彻底删。</p></div>
+      <div class="card"><span class="tag">跨盘</span><h3>其他盘垃圾 / 大文件</h3><p>D、E 盘的升级残留、盘根 Temp、7 天前的临时文件；按体积找出占地方的大文件，逐个说明用途。</p></div>
+      <div class="card"><span class="tag">诊断</span><h3>广告弹窗排查</h3><p>抓当前弹窗、判断是谁弹的；抓一闪而过的弹窗；清理浏览器通知白名单；告诉你该去哪儿关。</p></div>
+      <div class="card"><span class="tag">可恢复</span><h3>启动项 / 自动服务</h3><p>注册表启动项、启动文件夹、计划任务、自动服务五类，关闭前先备份，随时能开回来。</p></div>
+      <div class="card"><span class="tag">干净</span><h3>软件管理</h3><p>调软件自带的卸载程序，卸完把残留的目录、快捷方式、注册表项扫出来放进隔离区。</p></div>
+      <div class="card"><span class="tag">帮你做决定</span><h3>空间去哪了 / 重装向导</h3><p>解释为什么清不出更多；重装前体检、备份资料、导出驱动和装机清单，给官方下载地址。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>三步就能用</h2>
+    <p class="lead">不需要懂电脑，也不用担心点错。</p>
+    <div class="steps">
+      <div class="step"><h3>下载解压</h3><p>解压到任意文件夹（别放 C:\Program Files），双击 <code>安装.bat</code>，或者直接进 <code>PCClean</code> 文件夹运行 <code>PCClean.exe</code>。</p></div>
+      <div class="step"><h3>点「扫描」</h3><p>先看它扫出什么，每条都能展开看「这是做什么的」。不想删的取消勾选。</p></div>
+      <div class="step"><h3>点「清理选中」</h3><p>文件先进隔离区，空间要等你点「清空隔离区」才真正释放。删错了点「还原上次」。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <h2>价格</h2>
+    <p class="lead">一次买断，不订阅、不偷偷续费。免费版可以一直用。</p>
+    <div class="prices">
+      <div class="price">
+        <h3>免费版</h3>
+        <div class="amount">¥0</div>
+        <ul>
+          <li>系统垃圾扫描与清理</li>
+          <li>广告弹窗排查</li>
+          <li>启动项 / 软件管理 / 大文件只读查看</li>
+          <li>隔离区还原</li>
+        </ul>
+        <a class="btn btn-ghost" href="#download">下载试用</a>
+      </div>
+      <div class="price hot">
+        <span class="badge">推荐</span>
+        <h3>永久版</h3>
+        <div class="amount">¥49 <small>/ 台，永久</small></div>
+        <ul>
+          <li>免费版全部功能</li>
+          <li>其他盘垃圾、重装向导</li>
+          <li>网页通知白名单清理</li>
+          <li>一键更新、优先修 bug</li>
+        </ul>
+        <a class="btn btn-primary" href="#buy">购买</a>
+      </div>
+      <div class="price">
+        <h3>年度版</h3>
+        <div class="amount">¥29 <small>/ 台 / 年</small></div>
+        <ul>
+          <li>永久版的全部功能</li>
+          <li>到期前提醒续费</li>
+          <li>适合先试一年</li>
+        </ul>
+        <a class="btn btn-ghost" href="#buy">购买</a>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:18px">激活方式：付款后把「关于」页里的 12 位机器码发给客服，你会收到一串激活码，填进「激活」窗口即可。不联网也能激活。</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <details><summary>清完为什么 C 盘没变大？</summary><p>文件先进了隔离区（默认放在剩余空间最多的盘），要等你点「清空隔离区」才真正释放。这是为了让你能还原误删的东西。想立刻释放，点一下就行。</p></details>
+    <details><summary>会不会误删我的文件？</summary><p>只会清规则内的缓存和临时文件；文档、桌面、图片、微信聊天文件一律不碰；系统目录、Windows.old 之外的系统文件也不碰。删掉的都先进隔离区，7 天内可以还原。</p></details>
+    <details><summary>提示「需要管理员权限」怎么办？</summary><p>更新缓存、驱动导出、部分启动项需要管理员。点界面上的「以管理员身份重试」，或在弹窗里选「是」。普通清缓存不需要管理员。</p></details>
+    <details><summary>广告还是弹？</summary><p>先用「诊断弹窗」抓一次：告诉你是哪个程序弹的、在哪儿关。网页弹窗用「网页通知设置」清白名单。常驻软件自己弹的推广，只能在它自己的设置里关——工具会告诉你具体是哪个程序。</p></details>
+    <details><summary>换电脑了怎么办？</summary><p>激活码绑机器码，换机需要重新发码。联系客服发新机器码即可（同一订单免费换一次）。</p></details>
+    <details><summary>有没有捆绑、有没有后台上传？</summary><p>没有。软件不收集任何数据，唯一的联网行为是「检查更新」，可以在关于页关掉。详见隐私政策。</p></details>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>下载</h2>
+    <p class="lead">解压后先跑 <code>安装.bat</code>，或直接运行 <code>PCClean\PCClean.exe</code>。</p>
+    <div class="btns" style="justify-content:flex-start">
+      <a class="btn btn-primary" href="#" id="dl">PCClean-1.1.0-win64.zip</a>
+      <a class="btn btn-ghost" href="#" id="sha">SHA256 校验值</a>
+    </div>
+    <p class="fine" style="margin-top:16px">
+      下载后建议核对 SHA256：<code id="sha-text">（发布时填入）</code><br>
+      未签名的版本首次运行会被 Windows 提示"未知发布者"，点「更多信息 → 仍要运行」即可；签名版本不会有这个提示。
+    </p>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <h2>购买</h2>
+    <p class="lead">付款方式与客服联系方式（上线前替换成你自己的）：</p>
+    <div class="card">
+      <p>微信 / 支付宝：<b>（填你的收款方式）</b><br>
+      联系邮箱：<b>（填你的邮箱）</b><br>
+      发货方式：付款后 12 小时内发出激活码（人工发码）</p>
+      <p style="margin-top:12px">买前建议先下载免费版试一次：能清出多少、界面顺不顺手，试过再买。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>说明与边界</h2>
+    <p class="fine">
+      · PCClean 是清理与诊断工具，<b>不提供 Windows 镜像、不提供激活工具、不绕过系统授权</b>；重装向导只做体检、备份和官方下载地址引导。<br>
+      · 「清空回收站」「清空隔离区」以及隔离区超过 7 天的文件属于<b>不可还原</b>操作，界面会二次确认。<br>
+      · 系统文件（页面文件、休眠文件、WinSxS 组件存储）不在清理范围，工具会告诉你它们占了多少、为什么不动。<br>
+      · 本页价格与政策以购买时客服确认为准。
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><a href="docs/EULA.md">用户协议</a> · <a href="docs/隐私政策.md">隐私政策</a> · <a href="#faq">常见问题</a></p>
+    <p>© <span id="year">2026</span> PCClean · 清理前请先备份重要资料</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+// 发布时把下面两个变量改成真实地址与哈希；留空则按钮不跳转，避免误点。
+const DOWNLOAD_URL = "PCClean-1.1.0-win64.zip";
+const SHA256 = "56CCDD3FD7F796D53210769A28CF820B25A553CFBABDBB7D793379ECAD422B1F";
+const dl = document.getElementById('dl');
+if (DOWNLOAD_URL) { dl.href = DOWNLOAD_URL; } else { dl.addEventListener('click', e => { e.preventDefault(); alert('下载地址还没填：把 site/index.html 里的 DOWNLOAD_URL 改成真实地址。'); }); }
+if (SHA256) { document.getElementById('sha-text').textContent = SHA256; document.getElementById('sha').addEventListener('click', e => { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(SHA256); }); }
+else { document.getElementById('sha').addEventListener('click', e => { e.preventDefault(); alert('SHA256 还没填：跑完 release.ps1 会打印，填进 site/index.html 的 SHA256。'); }); }
+</script>
+</body>
+</html>

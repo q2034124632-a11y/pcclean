@@ -1,10 +1,10 @@
-# GitHub Actions 测试（Windows 三平台）
+﻿# GitHub Actions 测试（Windows 三平台）
 
 `\.github\workflows\test.yml` 会在每次 push / PR 时跑两件事：
 
 | Job | 机器 | 跑什么 | 大约耗时 |
 |---|---|---|---|
-| `unit` | `windows-2019`、`windows-2022`、`windows-11-arm` | 编译检查 + 352 个单元测试 + 无界面自检 + 只读命令冒烟 + 体检报告 | 每个 2–4 分钟 |
+| `unit` | `windows-2022`、`windows-2025`、`windows-11-arm` | 编译检查 + 354 个单元测试 + 无界面自检 + 只读命令冒烟 + 体检报告 | 每个 2–4 分钟 |
 | `package` | `windows-2022` | 装 PyInstaller → 打命令行版 → 冻结版 `--selftest` → 上传产物 | 3–5 分钟 |
 
 `windows-11-arm` 是 GitHub 的 ARM64 托管运行器（公开仓库 GA 且免费），专门补 ARM64 这一项差异。托管 runner **没有交互式桌面会话**，所以自检要带 `PCCLEAN_SELFTEST_SKIP_GUI=1`，它会跳过窗口构建、只跑扫描/授权/启动项/通知白名单这些逻辑。
@@ -78,3 +78,4 @@ py tools\smoke_gui.py
 ```
 
 四条都过，CI 基本不会红。
+

@@ -1,4 +1,4 @@
-﻿"""版本与更新：检查 JSON、下载新包、校验 SHA256、（可选）关掉程序后自动替换。
+"""版本与更新：检查 JSON、下载新包、校验 SHA256、（可选）关掉程序后自动替换。
 
 默认没有更新服务器，`PCCLEAN_UPDATE_URL` 为空时直接说"未配置"。
 
@@ -201,25 +201,45 @@ $dst = '@@DST@@'
 $exe = '@@EXE@@'
 $log = '@@LOG@@'
 function Log($m) { try { Add-Content -LiteralPath $log -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $m) -Encoding UTF8 } catch { } }
+function Find-PackageRoot($dir) {
+    if (Test-Path -LiteralPath (Join-Path $dir 'PCClean\PCClean.exe')) { return $dir }
+    $subs = @(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue)
+    if ($subs.Count -eq 1) {
+        $cand = Join-Path $subs[0].FullName 'PCClean\PCClean.exe'
+        if (Test-Path -LiteralPath $cand) { return $subs[0].FullName }
+    }
+    return $dir
+}
 Log ('开始更新：' + $zip)
 try {
     Get-Process -Name 'PCClean*' -ErrorAction SilentlyContinue | ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch { } }
     Start-Sleep -Seconds 1
-    $bak = Join-Path (Split-Path $dst) ('backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-    Copy-Item -Path $dst -Destination $bak -Recurse -Force -ErrorAction SilentlyContinue
-    Log ('旧版本备份到：' + $bak)
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('pcclean-update-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
-    $inner = $tmp
-    $subs = @(Get-ChildItem -LiteralPath $tmp -Directory -ErrorAction SilentlyContinue)
-    if ($subs.Count -eq 1) {
-        $candidate = Join-Path $subs[0].FullName 'PCClean'
-        if (Test-Path -LiteralPath $candidate) { $inner = $subs[0].FullName }
+    $root = Find-PackageRoot $tmp
+    Log ('解压根：' + $root)
+    # 客户包是 PCClean-1.1.0\PCClean\... 结构：$dst 指向 PCClean\（exe 所在），安装根是它的上一级。
+    if (Test-Path -LiteralPath (Join-Path $root 'PCClean\PCClean.exe')) {
+        $installRoot = Split-Path $dst
+        $newExe = Join-Path (Join-Path $installRoot 'PCClean') 'PCClean.exe'
+    } else {
+        $installRoot = $dst
+        $newExe = Join-Path $dst 'PCClean.exe'
     }
-    Log ('解压根：' + $inner)
-    $dest = $dst
-    Get-ChildItem -LiteralPath $inner | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
+    $bak = Join-Path (Split-Path $installRoot) ('backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    Copy-Item -Path $installRoot -Destination $bak -Recurse -Force -ErrorAction SilentlyContinue
+    Log ('旧版本备份到：' + $bak)
+    Get-ChildItem -LiteralPath $root | ForEach-Object {
+        $target = Join-Path $installRoot $_.Name
+        if ($_.PSIsContainer -and (Test-Path -LiteralPath $target)) {
+            # 目标目录已存在：必须合并内容，直接 copy 目录会变成 PCClean\PCClean 嵌套
+            Copy-Item -Path (Join-Path $_.FullName '*') -Destination $target -Recurse -Force
+        } else {
+            Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force
+        }
+    }
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $newExe) { $exe = $newExe }
     Log '覆盖完成'
 }
 catch {

@@ -589,16 +589,16 @@ py tools\issue_key.py --ledger            :: 查已发出的码
 ## 测试
 
 ```bat
-py -m unittest discover -s tests -q   :: 全部 364 个用例
-py tests\test_safety.py               :: 16 个：护栏、隔离区往返、清空隔离区、还原后占用归零、扫描
+py -m unittest discover -s tests -q   :: 全部 370 个用例
+py tests\test_safety.py               :: 19 个：护栏、隔离区往返、清空隔离区、还原后占用归零、扫描
 py tests\test_license.py              :: 21 个：激活码格式/防篡改、机器绑定、到期、试用期锚点、时钟回拨、Ed25519 强码
-py tests\test_adware.py               :: 18 个：证据判定、快捷方式误报、hosts 解析、任务 XML、修复往返
+py tests\test_adware.py               :: 20 个：证据判定、快捷方式误报、hosts 解析、任务 XML、修复往返
 py tests\test_softmgr.py              :: 27 个：命令行解析、MSI 转卸载、过滤规则、体积实测、残留隔离往返、Appx 解析与兜底
 py tests\test_retry.py                :: 7 个：失败清单落盘/读取、提权参数拼装（源码/打包两种形态）、重跑真搬进隔离区
-py tests\test_cli.py                  :: 12 个：命令行参数分发、每个参数都真的有分支
+py tests\test_cli.py                  :: 11 个：命令行参数分发、每个参数都真的有分支
 py tests\test_version.py              :: 16 个：版本号与比较、更新清单解析、下载校验、反馈信息、关于输出
 py tests\test_explain.py              :: 8 个：每条规则的四段解释齐全、回收站/Windows.old 的警告措辞
-py tests\test_uistate.py              :: 8 个：大小/风险排序的升降序、不篡改入参、缺字段不崩
+py tests\test_uistate.py              :: 13 个：大小/风险排序的升降序、不篡改入参、缺字段不崩
 py tests\test_largefiles.py           :: 8 个：阈值过滤与排序、跳过 AppData/node_modules、取消、路径不存在的容错
 py tests\test_drives.py               :: 9 个：盘符解析、只列固定盘、系统盘走用户目录、其他盘走根目录
 py tests\test_diskusage.py            :: 7 个：按体积排序、占比、跳过回收站、取消、目录不存在不崩
@@ -613,8 +613,10 @@ py tests\test_filedesc.py             :: 30 个：扩展名分类、文件头嗅
 py tests\test_reinstall.py            :: 27 个：固件/安全启动/TPM/BitLocker 解析、Win10/Win11 标签、资料备份与自保、驱动与清单导出、引导文案
 py tests\test_startup.py              :: 29 个：任务触发器解析、文件夹/注册表关闭与恢复、失败如实报错、自动服务过滤、深层启动点只读
 py tests\test_popup.py                :: 32 个：进程名解析、启动项/任务匹配、为什么关不了（主程序/服务/浏览器/管理员）、去哪儿关、能否打开主程序、抓到自己、网页通知（toast）识别
-py tests\test_issue_key.py         :: 10 个：机器码归一、记账、重复发码拦截、签出的码能被客户端公钥验过
+py tests\test_issue_key.py            :: 10 个：机器码归一、记账、重复发码拦截、签出的码能被客户端公钥验过
 py tests\test_notify.py               :: 14 个：Preferences 解析（允许/阻止、坏 JSON、域名提取、时间换算）、只删选中项并留备份、浏览器运行时的拒绝、打开浏览器/系统设置页
+py tests\test_update_apply.py         :: 6 个：更新脚本生成（先停进程、识别包里多一层、备份整根、合并覆盖不嵌套）
+py tools\upgrade_test.py              :: 真跑一次「旧版本 → 新包覆盖」：exe 换新、无嵌套、旧组件保留、有备份、日志四行
 py tools\smoke_gui.py                 :: 广告窗口 + 其他盘垃圾窗口/「所有数据盘」范围 + 软件管理窗口 + 大文件/重复文件窗口 + 重装向导窗口 + 空态/说明窗口/失败清单/诊断导出 + 排序/整类勾选/缩放 + 主界面按钮冒烟
 py .e2e\run_e2e.py                    :: 真实系统对象端到端实验（真文件/真注册表/真快捷方式/真 exe）
 py .audit\check_large_dupe.py         :: 大文件/重复文件端到端：真扫描、真移入隔离区、每组保留原件

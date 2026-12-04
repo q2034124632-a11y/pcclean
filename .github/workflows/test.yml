@@ -1,4 +1,4 @@
-﻿name: tests
+name: tests
 
 # 每次 push / PR 自动跑：三个 Windows 版本 × 单元测试 + 无界面自检
 # windows-11-arm 是 GitHub 的 ARM64 托管运行器（公开仓库免费，见 docs/CI.md）
@@ -143,6 +143,14 @@ jobs:
         run: |
           .\dist-ci\PCClean-cli\PCClean-cli.exe --scan
           .\dist-ci\PCClean-cli\PCClean-cli.exe --feedback
+
+      - name: 升级路径验证（真覆盖一次）
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python tools\upgrade_test.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4

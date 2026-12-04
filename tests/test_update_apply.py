@@ -57,8 +57,18 @@ class UpdateScriptTests(unittest.TestCase):
 
     def test_script_drills_into_top_folder(self) -> None:
         body = self._script()
-        self.assertIn("Join-Path $subs[0].FullName 'PCClean'", body)
-        self.assertIn("$dest = $dst", body, "覆盖目标是安装根目录本身，不是它的上一级")
+        self.assertIn("Find-PackageRoot", body, "必须能认出包里多出来的一层目录")
+        self.assertIn("$installRoot = Split-Path $dst", body, "包里有 PCClean\\ 子目录时，安装根是 exe 目录的上一级")
+        self.assertIn("Test-Path -LiteralPath (Join-Path $root 'PCClean\\PCClean.exe')", body)
+        self.assertNotIn("$dest = Split-Path $dst", body, "不能把覆盖目标算到安装根的上一级")
+
+    def test_backup_covers_whole_install_root(self) -> None:
+        body = self._script()
+        self.assertIn("Copy-Item -Path $installRoot -Destination $bak", body,
+                      "备份要覆盖整个安装根（含 PCClean-cli），否则回滚只剩一半")
+        self.assertIn("Join-Path $_.FullName '*'", body,
+                      "目标目录已存在时必须合并内容；直接 copy 目录会变成 PCClean\\PCClean 嵌套")
+        self.assertNotIn("Copy-Item -LiteralPath $_.FullName -Destination $dest", body)
 
     def test_restart_block_only_when_asked(self) -> None:
         self.assertNotIn("Start-Process -FilePath $exe", self._script(restart=False))

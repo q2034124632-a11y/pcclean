@@ -50,10 +50,16 @@ class UpdateScriptTests(unittest.TestCase):
     def test_script_stops_running_process_first(self) -> None:
         body = self._script()
         stop = body.find("Stop-Process")
-        expand = body.find("Expand-Archive")
+        expand = body.find("ExtractToDirectory")
         self.assertGreater(stop, 0)
         self.assertGreater(expand, 0)
         self.assertLess(stop, expand, "必须先停进程再解压覆盖，否则 exe/dll 被占用")
+
+    def test_script_uses_zipfile_not_expand_archive(self) -> None:
+        body = self._script()
+        self.assertNotIn("Expand-Archive", body,
+                         "PowerShell 5.1 的 Expand-Archive 按默认代码页读条目名，包里带中文文件名会失败")
+        self.assertIn("[System.Text.Encoding]::UTF8", body, "解压必须显式按 UTF-8 读条目名")
 
     def test_script_drills_into_top_folder(self) -> None:
         body = self._script()

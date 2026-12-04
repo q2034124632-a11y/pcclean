@@ -589,7 +589,7 @@ py tools\issue_key.py --ledger            :: 查已发出的码
 ## 测试
 
 ```bat
-py -m unittest discover -s tests -q   :: 全部 370 个用例
+py -m unittest discover -s tests -q   :: 全部 371 个用例
 py tests\test_safety.py               :: 19 个：护栏、隔离区往返、清空隔离区、还原后占用归零、扫描
 py tests\test_license.py              :: 21 个：激活码格式/防篡改、机器绑定、到期、试用期锚点、时钟回拨、Ed25519 强码
 py tests\test_adware.py               :: 20 个：证据判定、快捷方式误报、hosts 解析、任务 XML、修复往返

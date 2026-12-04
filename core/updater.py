@@ -181,7 +181,7 @@ def apply_update_zip(zip_path: str, install_dir: str | None = None, restart: boo
         with open(script, "w", encoding="utf-8-sig", newline="") as handle:
             handle.write(body)
         subprocess.Popen(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+            [_POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
              "-File", script],
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             close_fds=True,
@@ -193,6 +193,8 @@ def apply_update_zip(zip_path: str, install_dir: str | None = None, restart: boo
         "message": "更新脚本已启动：窗口关闭后会替换文件并重新打开；过程写在数据目录的 apply_update.log。",
     }
 
+
+_POWERSHELL = os.environ.get("PCCLEAN_POWERSHELL") or "powershell"
 
 _UPDATE_SCRIPT = r"""$ErrorActionPreference = 'Stop'
 Start-Sleep -Seconds 2
@@ -215,7 +217,10 @@ try {
     Get-Process -Name 'PCClean*' -ErrorAction SilentlyContinue | ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch { } }
     Start-Sleep -Seconds 1
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('pcclean-update-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
-    Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    # 不用 PowerShell 自带的解压命令：5.1 里它按默认代码页读条目名，
+    # 包里带中文文件名（安装.bat）或临时目录路径带中文时会直接报“不是有效的路径”。
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp, [System.Text.Encoding]::UTF8)
     $root = Find-PackageRoot $tmp
     Log ('解压根：' + $root)
     # 客户包是 PCClean-1.1.0\PCClean\... 结构：$dst 指向 PCClean\（exe 所在），安装根是它的上一级。

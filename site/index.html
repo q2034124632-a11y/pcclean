@@ -216,7 +216,7 @@ code{background:#0b0e13;border:1px solid var(--line);padding:1px 6px;border-radi
 document.getElementById('year').textContent = new Date().getFullYear();
 // 发布时把下面两个变量改成真实地址与哈希；留空则按钮不跳转，避免误点。
 const DOWNLOAD_URL = "PCClean-1.1.0-win64.zip";
-const SHA256 = "B15290C026C84C16B923CA0D00140AF481DE858524C6E769CAE73CC5F14D97A8";
+const SHA256 = "0EAB7B8A9A3A2D93527BD551C670C2BBFBD57B7F32C6F28C7D9B3B480CD64450";
 const dl = document.getElementById('dl');
 if (DOWNLOAD_URL) { dl.href = DOWNLOAD_URL; } else { dl.addEventListener('click', e => { e.preventDefault(); alert('下载地址还没填：把 site/index.html 里的 DOWNLOAD_URL 改成真实地址。'); }); }
 if (SHA256) { document.getElementById('sha-text').textContent = SHA256; document.getElementById('sha').addEventListener('click', e => { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(SHA256); }); }

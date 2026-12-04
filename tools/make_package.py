@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """打客户包（zip）。
 
 为什么不用 Compress-Archive：build.bat 是 GBK 批处理，把中文文件名（安装.bat/卸载.bat）
@@ -17,6 +17,7 @@ DIST = os.path.join(ROOT, "dist")
 
 TOP_FILES = ["README.md", "setup.ps1", "uninstall.ps1", "install.ps1", "安装.bat", "卸载.bat"]
 TOP_DIRS = ["PCClean", "PCClean-cli", "docs"]
+PACKAGE_ROOT = "PCClean-1.1.0"  # 解压后得到的顶层文件夹名
 HASH_DIRS = ["PCClean", "PCClean-cli"]
 FIRST_RUN = "首次运行说明.txt"
 
@@ -122,14 +123,14 @@ def build() -> int:
     count = 0
     missing = []
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        zf.write(note, FIRST_RUN)
+        zf.write(note, PACKAGE_ROOT + "/" + FIRST_RUN)
         count += 1
         for name in TOP_FILES:
             path = os.path.join(ROOT, name)
             if not os.path.isfile(path):
                 missing.append(name)
                 continue
-            zf.write(path, name)
+            zf.write(path, PACKAGE_ROOT + "/" + name)
             count += 1
         for name in TOP_DIRS:
             path = os.path.join(DIST, name) if name.startswith("PCClean") else os.path.join(ROOT, name)
@@ -140,11 +141,11 @@ def build() -> int:
                 for filename in files:
                     full = os.path.join(folder, filename)
                     arc = os.path.relpath(full, DIST if path.startswith(DIST) else ROOT)
-                    zf.write(full, arc.replace(os.sep, "/"))
+                    zf.write(full, PACKAGE_ROOT + "/" + arc.replace(os.sep, "/"))
                     count += 1
         manifest = os.path.join(DIST, "MANIFEST.sha256")
         if os.path.isfile(manifest):
-            zf.write(manifest, "MANIFEST.sha256")
+            zf.write(manifest, PACKAGE_ROOT + "/MANIFEST.sha256")
             count += 1
         else:
             print("警告：dist\\MANIFEST.sha256 不存在，客户安装时会跳过完整性校验")

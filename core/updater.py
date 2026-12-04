@@ -1,4 +1,4 @@
-"""版本与更新：检查 JSON、下载新包、校验 SHA256、（可选）关掉程序后自动替换。
+﻿"""版本与更新：检查 JSON、下载新包、校验 SHA256、（可选）关掉程序后自动替换。
 
 默认没有更新服务器，`PCCLEAN_UPDATE_URL` 为空时直接说"未配置"。
 
@@ -145,9 +145,14 @@ def download_update(
 
 
 def apply_update_zip(zip_path: str, install_dir: str | None = None, restart: bool = True) -> dict:
-    """关掉当前程序后，用 PowerShell 解压覆盖并重启。
+    """关掉当前程序，解压新包覆盖并重启。
 
-    只对「目录版」有效：单文件版没有 install_dir 可覆盖，返回失败并让人手动换文件。
+    只对「目录版」有效：单文件版没有可覆盖的目录，返回失败并让人手动换文件。
+
+    更新的真实难点有三个，这里逐个处理：
+      1. 正在运行的 exe/_internal 下的 dll 被占用 → 先 Stop-Process 再等 1 秒；
+      2. 客户包有顶层目录（PCClean-1.1.0\）→ 解压到临时目录，自动往里钻一层；
+      3. 覆盖失败不能悄悄失败 → 写 apply_update.log，无论成败都尝试把程序拉起来。
     """
     source = os.path.abspath(zip_path)
     if not os.path.isfile(source):
@@ -158,21 +163,22 @@ def apply_update_zip(zip_path: str, install_dir: str | None = None, restart: boo
             "ok": False,
             "message": "这是单文件版，不能自动覆盖。请手动用新的 exe 替换旧文件。",
         }
+    target = os.path.abspath(target)
     exe = os.path.join(target, "PCClean.exe")
-    script = os.path.join(paths.data_dir("updates"), "apply_update.ps1")
-    body = f"""$ErrorActionPreference = 'Stop'
-Start-Sleep -Seconds 2
-$zip = '{source}'
-$dst = '{target}'
-$bak = Join-Path (Split-Path '{paths.data_dir("updates")}') ('backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-Copy-Item -Path $dst -Destination $bak -Recurse -Force -ErrorAction SilentlyContinue
-Expand-Archive -LiteralPath $zip -DestinationPath (Split-Path $dst) -Force
-"""
-    if restart:
-        body += f"Start-Process -FilePath '{exe}'\n"
+    updates_dir = paths.data_dir("updates")
+    script = os.path.join(updates_dir, "apply_update.ps1")
+    log_path = os.path.join(updates_dir, "apply_update.log")
+
+    body = _UPDATE_SCRIPT
+    body = body.replace("@@ZIP@@", source)
+    body = body.replace("@@DST@@", target)
+    body = body.replace("@@EXE@@", exe)
+    body = body.replace("@@LOG@@", log_path)
+    body = body.replace("@@RESTART@@", _RESTART_BLOCK if restart else "")
+
     try:
-        os.makedirs(os.path.dirname(script), exist_ok=True)
-        with open(script, "w", encoding="utf-8-sig") as handle:
+        os.makedirs(updates_dir, exist_ok=True)
+        with open(script, "w", encoding="utf-8-sig", newline="") as handle:
             handle.write(body)
         subprocess.Popen(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
@@ -184,8 +190,48 @@ Expand-Archive -LiteralPath $zip -DestinationPath (Split-Path $dst) -Force
         return {"ok": False, "message": f"启动更新脚本失败：{exc}"}
     return {
         "ok": True,
-        "message": "更新脚本已启动：本窗口关闭后会自动替换文件并重新打开。旧目录已备份到数据目录下。",
+        "message": "更新脚本已启动：窗口关闭后会替换文件并重新打开；过程写在数据目录的 apply_update.log。",
     }
+
+
+_UPDATE_SCRIPT = r"""$ErrorActionPreference = 'Stop'
+Start-Sleep -Seconds 2
+$zip = '@@ZIP@@'
+$dst = '@@DST@@'
+$exe = '@@EXE@@'
+$log = '@@LOG@@'
+function Log($m) { try { Add-Content -LiteralPath $log -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $m) -Encoding UTF8 } catch { } }
+Log ('开始更新：' + $zip)
+try {
+    Get-Process -Name 'PCClean*' -ErrorAction SilentlyContinue | ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch { } }
+    Start-Sleep -Seconds 1
+    $bak = Join-Path (Split-Path $dst) ('backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    Copy-Item -Path $dst -Destination $bak -Recurse -Force -ErrorAction SilentlyContinue
+    Log ('旧版本备份到：' + $bak)
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('pcclean-update-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
+    $inner = $tmp
+    $subs = @(Get-ChildItem -LiteralPath $tmp -Directory -ErrorAction SilentlyContinue)
+    if ($subs.Count -eq 1) {
+        $candidate = Join-Path $subs[0].FullName 'PCClean'
+        if (Test-Path -LiteralPath $candidate) { $inner = $subs[0].FullName }
+    }
+    Log ('解压根：' + $inner)
+    $dest = $dst
+    Get-ChildItem -LiteralPath $inner | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
+    Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Log '覆盖完成'
+}
+catch {
+    Log ('失败：' + $_.Exception.Message)
+}
+finally {
+@@RESTART@@
+}
+
+"""
+
+_RESTART_BLOCK = """    if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe } else { Log '覆盖后找不到主程序，需要手动安装' }"""
 
 
 def _frozen_dir() -> str:

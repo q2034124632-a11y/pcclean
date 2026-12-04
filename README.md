@@ -365,7 +365,7 @@ py tools\keygen.py --machine 321539597ED5 --days 365   :: 年度
 
 ## 安装与卸载
 
-交付包 `PCClean-1.1.0-win64.zip` 解压后，**直接双击「安装.bat」**（不需要管理员）。
+交付包 `PCClean-1.1.0-win64.zip` 解压后是一个 `PCClean-1.1.0\` 文件夹，进去**直接双击「安装.bat」**（不需要管理员）。
 
 为什么是 .bat 不是 .ps1：PowerShell 脚本双击默认用记事本打开，普通用户不知道要
 「右键 → 用 PowerShell 运行」。`安装.bat` 就把这一层包好了，最后会告诉你装成功还是失败。

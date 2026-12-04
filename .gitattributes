@@ -1,0 +1,13 @@
+# 行尾与二进制：别让 git 把批处理文件改坏
+# build.bat / 安装.bat 是 GBK + CRLF，被“规范化”成 LF 后 cmd 会解析失败，所以标记成二进制不转换。
+*.bat -text
+*.cmd -text
+*.ps1 text eol=crlf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.manifest text eol=crlf
+*.spec text eol=lf

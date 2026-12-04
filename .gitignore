@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.build/
+.testenv*/
+_sandbox*
+tools/certs/
+tools/license_private.key
+.build/keybackup/
+.audit/
+.run/
+.e2e/
+license_key_backup-*.enc.json

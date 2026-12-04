@@ -1,4 +1,4 @@
-# PCClean —— C 盘清理（隔离区可还原 · 离线激活）
+﻿# PCClean —— C 盘清理（隔离区可还原 · 离线激活）
 
 一个面向 Windows 的本地清理工具。和市面上"一键清理、删完不认账"的工具相比，
 它只做一件事的不同：**所有清理先进隔离区，7 天内可一键还原。**
@@ -557,7 +557,7 @@ powershell -ExecutionPolicy Bypass -File tools\backup_license_key.ps1 -Restore .
 ## 测试
 
 ```bat
-py -m unittest discover -s tests -q   :: 全部 352 个用例
+py -m unittest discover -s tests -q   :: 全部 354 个用例
 py tests\test_safety.py               :: 16 个：护栏、隔离区往返、清空隔离区、还原后占用归零、扫描
 py tests\test_license.py              :: 21 个：激活码格式/防篡改、机器绑定、到期、试用期锚点、时钟回拨、Ed25519 强码
 py tests\test_adware.py               :: 18 个：证据判定、快捷方式误报、hosts 解析、任务 XML、修复往返

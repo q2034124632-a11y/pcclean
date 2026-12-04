@@ -4,6 +4,7 @@ import struct
 import tempfile
 import unittest
 import zlib
+from unittest import mock
 
 from core import icons
 from core.softmgr import AppInfo
@@ -58,17 +59,44 @@ class CandidateTests(unittest.TestCase):
 
 class CacheTests(unittest.TestCase):
     def test_cached_png_is_stable_and_reused(self):
+        """缓存逻辑不该依赖“这台机器能不能真的抽图标”（CI 的无桌面会话抽不出来）。"""
+        fake_png = icons.encode_png(16, 16, bytes([255, 0, 0, 255]) * 256)
         with tempfile.TemporaryDirectory() as tmp:
-            src = os.path.join(tmp, "notepad.exe")
-            with open(os.path.join(os.environ["WINDIR"], "System32", "notepad.exe"), "rb") as fh:
-                with open(src, "wb") as out:
-                    out.write(fh.read())
-            first = icons.cached_png(src)
-            second = icons.cached_png(src)
-            self.assertTrue(first and os.path.isfile(first))
-            self.assertEqual(first, second)
-            with open(first, "rb") as fh:
-                self.assertTrue(fh.read(8).startswith(b"\x89PNG"))
+            src = os.path.join(tmp, "app.exe")
+            with open(src, "wb") as fh:
+                fh.write(b"MZ")
+            with mock.patch.object(icons, "icon_from_file", return_value=fake_png) as extractor:
+                first = icons.cached_png(src)
+                second = icons.cached_png(src)
+                self.assertTrue(first and os.path.isfile(first))
+                self.assertEqual(first, second)
+                self.assertEqual(extractor.call_count, 1, "第二次应该直接读缓存，不该再抽一次")
+                with open(first, "rb") as fh:
+                    self.assertTrue(fh.read(8).startswith(b"\x89PNG"))
+
+    def test_cache_is_rewritten_when_source_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "app.exe")
+            with open(src, "wb") as fh:
+                fh.write(b"MZ")
+            first_png = icons.encode_png(16, 16, bytes([1, 2, 3, 255]) * 256)
+            second_png = icons.encode_png(16, 16, bytes([9, 8, 7, 255]) * 256)
+            with mock.patch.object(icons, "icon_from_file", return_value=first_png):
+                path_a = icons.cached_png(src)
+            os.utime(src, (1, 1))  # 改修改时间 → 缓存键变化
+            with mock.patch.object(icons, "icon_from_file", return_value=second_png):
+                path_b = icons.cached_png(src)
+            self.assertNotEqual(path_a, path_b)
+
+    def test_real_icon_extraction_when_available(self):
+        """真机验证：能抽就得是合法 PNG；CI 的无桌面会话抽不出来时跳过，不假装失败。"""
+        source = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "System32", "notepad.exe")
+        if not os.path.isfile(source):
+            self.skipTest("这台机器没有 notepad.exe")
+        data = icons.icon_from_file(source)
+        if data is None:
+            self.skipTest("这台机器（通常是没有桌面会话的 CI）提取不到图标")
+        self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_missing_file_returns_none(self):
         self.assertIsNone(icons.cached_png(os.path.join(tempfile.gettempdir(), "no-such.exe")))
